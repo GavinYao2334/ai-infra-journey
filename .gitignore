@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data, checkpoints, profiling output (too large for git)
+data/
+*.pt
+*.pth
+*.safetensors
+*.nsys-rep
+*.ncu-rep
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db

@@ -121,8 +121,32 @@ print("x[[0,1], 0] = 100 之后 x =", x.tolist())
 # ---------------------------------------------------------------------------
 # Exercise 4: dtypes and precision
 # ---------------------------------------------------------------------------
-
+for dt in (torch.float32, torch.float16, torch.bfloat16):
+    f = torch.finfo(dt)
+    print(f"{str(dt):15s} max={f.max:.4g}  eps={f.eps:.4g}  1/3 存成它={torch.tensor(1/3, dtype=dt).item():.10f}")
+print("70000 -> fp16:", torch.tensor(70000.0, dtype=torch.float16).item(),
+      " bf16:", torch.tensor(70000.0, dtype=torch.bfloat16).item())
+print("int + 0.5 :", (torch.tensor([1, 2]) + 0.5).dtype)
+print("int / 2   :", torch.tensor([3]) / 2, (torch.tensor([3]) / 2).dtype)
+print("int // 2  :", torch.tensor([3]) // 2, (torch.tensor([3]) // 2).dtype)
 
 # ---------------------------------------------------------------------------
 # Exercise 5: einsum
 # ---------------------------------------------------------------------------
+torch.manual_seed(0)
+A = torch.randn(2, 3); B = torch.randn(3, 4)
+bA = torch.randn(5, 2, 3); bB = torch.randn(5, 3, 4)
+u = torch.randn(3); v = torch.randn(4)
+S = torch.randn(3, 3)
+q = torch.randn(2, 4, 6, 8); k = torch.randn(2, 4, 6, 8)
+checks = {
+    "matmul    ij,jk->ik": (torch.einsum("ij,jk->ik", A, B), A @ B),
+    "bmm       bij,bjk->bik": (torch.einsum("bij,bjk->bik", bA, bB), torch.bmm(bA, bB)),
+    "outer     i,j->ij": (torch.einsum("i,j->ij", u, v), torch.outer(u, v)),
+    "row sum   ij->i": (torch.einsum("ij->i", A), A.sum(dim=1)),
+    "trace     ii->": (torch.einsum("ii->", S), torch.trace(S)),
+    "transpose ij->ji": (torch.einsum("ij->ji", A), A.T),
+    "attention bhqd,bhkd->bhqk": (torch.einsum("bhqd,bhkd->bhqk", q, k), q @ k.transpose(-2, -1)),
+}
+for name, (got, ref) in checks.items():
+    print(f"{name:28s} shape={tuple(got.shape)}  一致={torch.allclose(got, ref, atol=1e-6)}")

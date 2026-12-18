@@ -2,7 +2,7 @@
 
 My 12-week AI infrastructure study log (2026.12 – 2027.03): PyTorch internals, CUDA / Triton, distributed training, model internals and LLM inference systems.
 
-Each week has its own folder with code and experiments; `notes/` holds daily notes.
+Each week has its own folder with code and experiments; `notes/` holds one summary per week.
 
 | Week | Topic |
 |---|---|

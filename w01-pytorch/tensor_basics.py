@@ -1,7 +1,6 @@
 r"""W01 D1: tensor basics.
 
 Rule: before every print, write your predicted output in a comment, then run and compare.
-Wrong predictions are what you learn today; copy them into notes/w01-d1.md.
 
 Run:  ..\.venv\Scripts\python.exe w01-pytorch\tensor_basics.py   (from the ai-infra-journey folder)
 """

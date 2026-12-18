@@ -1,7 +1,6 @@
 r"""W01 D2: tensor memory model - broadcasting, as_strided, in-place ops.
 
 Rule: before every print, write your predicted output in a comment, then run and compare.
-Wrong predictions go into notes/w01-d2.md.
 
 Run:  ..\.venv\Scripts\python.exe w01-pytorch\tensor_memory.py   (from the ai-infra-journey folder)
 """
@@ -42,3 +41,18 @@ print("x[1:,1:] stride:", sub.stride(), " storage_offset:", sub.storage_offset()
 # ---------------------------------------------------------------------------
 # B3: in-place ops and the version counter - why backward fails
 # ---------------------------------------------------------------------------
+a = torch.randn(3, requires_grad=True)
+b = a.sigmoid()
+print("b._version 改之前:", b._version)
+b.mul_(2)
+print("b._version 改之后:", b._version)
+try:
+    b.sum().backward()
+except RuntimeError as err:
+    print("backward 报错:", str(err)[:90], "...")
+
+a = torch.randn(3, requires_grad=True)
+b = a.sigmoid()
+b = b * 2          # 非原地：生成新张量，原来的 sigmoid 输出没被改
+b.sum().backward()
+print("改成非原地后 backward 成功, a.grad =", a.grad)

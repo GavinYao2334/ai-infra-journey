@@ -77,6 +77,14 @@ print(sum(p.numel() for p in model.parameters()))    # 203530
 print(F.cross_entropy(model(xb), yb).item())         # 约 2.30
 
 # ---------------------------------------------------------------------------
+# Step 5: test accuracy (defined before the loop, called after each epoch)
+# ---------------------------------------------------------------------------
+def accuracy(x, y):
+    with torch.no_grad():
+        pred = model(x).argmax(dim=1)
+    return (pred == y).float().mean().item()
+
+# ---------------------------------------------------------------------------
 # Step 4: the training loop
 # ---------------------------------------------------------------------------
 opt = torch.optim.SGD(model.parameters(), lr=0.1)
@@ -89,14 +97,4 @@ for epoch in range(8):
         opt.step()
         if epoch == 0 and step % 200 == 0:
             print(f"step {step:4d}  loss {loss.item():.4f}")
-
-# ---------------------------------------------------------------------------
-# Step 5: test accuracy
-# ---------------------------------------------------------------------------
-def accuracy(x, y):
-    with torch.no_grad():
-        pred = model(x).argmax(dim=1)
-    return (pred == y).float().mean().item()
-
-# 放在每个 epoch 的末尾（和内层 for 对齐）
     print(f"epoch {epoch}: train {accuracy(train_f, train_y):.4f}  test {accuracy(test_f, test_y):.4f}")
